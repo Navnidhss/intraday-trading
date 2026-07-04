@@ -1,0 +1,5 @@
+Yahoo US-equity 1h bars are 09:30-anchored, 7 per session, and the last one is 30 minutes — use actual bar durations, never nominal.
+
+**Lesson.** yfinance intraday bars for US equities are anchored to the 09:30 ET session open, timestamped by bar START: 1h bar starts are 09:30, 10:30, …, 15:30, so a regular session has 7 "hourly" bars and the final one (15:30) spans only 30 minutes. Consequences: (a) any per-bar quantity rescaled by duration (volatility, per-hour rates) must use the actual span Δ, computed from timestamps and session close, or the last bar is mis-weighted ~2×; (b) "bars per session" is 7, not 6.5 or 6; (c) bars never straddle the overnight gap (helpful — but only because of the 09:30 anchoring, which should be asserted, not assumed, for other symbols/markets). 5m bars: starts 09:30…15:55, 78 per session.
+
+**Why it mattered.** Naive bars-per-window arithmetic (2h = 2 bars, always) and nominal-duration vol scaling both break quietly on the 15:30 bar. Caught at design time; PLAN.md §0 and §4.1 encode the actual-Δ rule.

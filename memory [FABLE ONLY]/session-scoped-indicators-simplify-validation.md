@@ -1,0 +1,8 @@
+Keeping all indicator state same-session eliminates cross-day leakage, split/dividend fragility, and reduces walk-forward to clean block evaluation.
+
+**Lesson.** Designing every feature to reset at the session open (session-anchored VWAP, same-session-only volatility window, no prior-day levels) bought three properties at once, two of them unplanned:
+1. **Overnight-gap safety by construction** — the wall-clock hazard where a "2-hour lookback" implemented as "last 2 bars" reaches through the gap into yesterday's 15:30 bar cannot occur, because the window definition itself excludes other sessions (PLAN.md §5).
+2. **Corporate-action immunity on raw prices** — splits/dividends adjust prices *between* sessions; if no calculation spans sessions and no position is held overnight, unadjusted intraday prices are safe (PLAN.md §3.2). This equivalence breaks the moment anyone adds a cross-day feature — re-check it then.
+3. **Validation simplification** — with no cross-day state, any set of whole sessions can be evaluated under any parameter combo independently, so walk-forward legitimately degenerates into contiguous-block evaluation plus a forward-chained selection check, with no per-fold indicator warm-up spans to manage (PLAN.md §7.2).
+
+**Why it mattered.** These are coupled: the cheap validation and the raw-price safety are *consequences* of the session-scoping decision, and all three silently disappear together if a future revision adds even one cross-day feature (e.g., gap size, prior-day close, multi-day vol scaling). That revision is allowed — but it must revisit PLAN.md §3.2, §5, and §7.2 as a set.

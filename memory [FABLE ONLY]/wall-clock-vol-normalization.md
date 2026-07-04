@@ -1,0 +1,5 @@
+Volatility thresholds must be rescaled to per-√hour units or identical configs mean different strategies at different bar intervals.
+
+**Lesson.** Per-bar return volatility scales with √(bar duration). A threshold like "enter at 1.5 sigmas" defined against raw per-bar vol therefore demands √12 ≈ 3.5× less actual price stretch on 5m bars than on 1h bars — the "same" config silently runs two different strategies, defeating any interval-agnostic design. The fix is to express volatility in a wall-clock unit (this project: per-√hour, dividing each bar's variance contribution by its duration in hours) so thresholds carry identical meaning at every interval. See PLAN.md §4.1 and the unit sanity anchors in §2.4 (SPY ≈ 0.25–0.55%/√h; landing near 0.04% or 2–3% means the rescale is wrong).
+
+**Why it mattered.** This is the single easiest way to violate the wall-clock mandate while appearing to comply with it — every duration parameter can be correctly wall-clocked and the strategy still behaves differently per interval through the vol units. It was caught at design time; an implementer who "simplifies" σ̂ to a plain std of bar returns reintroduces the bug invisibly.
