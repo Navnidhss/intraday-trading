@@ -1,0 +1,12 @@
+# Build/config only — NOT a packaging manifest. No application code or constants live here.
+# Its sole job is to make `vwaprev` importable from tests (pythonpath) and configure pytest.
+# Every runtime constant lives in vwaprev/config.py (IMPLEMENTATION_PLAN §5); nothing numeric here.
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "network: hits the live yfinance API; skipped by default, run manually (IMPLEMENTATION_PLAN §3, M7)",
+]
+addopts = "-m 'not network'"
